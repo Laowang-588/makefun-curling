@@ -1,0 +1,27 @@
+name: screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take real screenshots with headless Chrome
+        run: |
+          mkdir -p screenshots
+          for pair in "1-cover 1" "2-aim 2" "3-final 3"; do
+            set -- $pair
+            google-chrome --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+              --window-size=1280,720 --virtual-time-budget=3000 \
+              --screenshot="screenshots/$1.png" "file://$PWD/game/index.html?shot=$2"
+          done
+          ls -l screenshots
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots
+          git commit -m "Add real game screenshots (headless Chrome)" || echo "nothing to commit"
+          git push
